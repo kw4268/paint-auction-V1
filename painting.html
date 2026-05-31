@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Artwork — Twins</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <nav>
+    <a href="index.html#how" data-i18n="nav_how">How it works</a>
+    <a href="index.html#gallery" data-i18n="nav_auctions">Auctions</a>
+    <a href="about.html" data-i18n="nav_story">Our story</a>
+    <a href="submit.html" data-i18n="nav_submit">Submit art</a>
+    <span class="lang-switch">
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+      <button id="lang-zh" onclick="setLang('zh')">中文</button>
+    </span>
+  </nav>
+</header>
+
+<div class="back-link"><a href="index.html#gallery" data-i18n="back">← Back to all auctions</a></div>
+
+<div class="detail" id="detail"></div>
+
+<!-- BID MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="m-title">Place a bid</h3>
+    <div class="sub" id="m-sub"></div>
+    <label data-i18n="modal_name">Your name</label>
+    <input id="m-name" />
+    <label data-i18n="modal_bid">Your bid (USD)</label>
+    <input id="m-amount" type="number" />
+    <div class="note" id="m-note"></div>
+    <div class="commission" data-i18n="modal_commission">A small 5% website fee keeps Twins running. The rest goes straight to the Fund.</div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal()" data-i18n="modal_cancel">Cancel</button>
+      <button class="btn primary" onclick="submitBid()" data-i18n="modal_place">Place bid</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <p data-i18n="footer_tag">A nonprofit connecting artists with supporters — funding art supplies for children around the world.</p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script>
+  var params = new URLSearchParams(window.location.search);
+  var id = parseInt(params.get("id")) || 1;
+  var a = findArt(id) || artworks[0];
+
+  function render(){
+    document.getElementById("detail").innerHTML =
+      '<div class="big-art" style="background:'+gradient(palettes[a.p])+'">'+
+        (a.img ? '<img class="big-art-img" src="'+a.img+'" alt="'+artTitle(a)+'" onerror="this.remove()">' : '')+
+      '</div>'+
+      '<div class="info">'+
+        '<h1>'+artTitle(a)+'</h1>'+
+        '<div class="by">'+artArtist(a)+' · '+artMedium(a)+'</div>'+
+        '<div class="bidbox">'+
+          '<div class="cur-label">'+t("detail_current")+'</div>'+
+          '<div class="cur" id="cur">$'+a.bid+'</div>'+
+          '<div class="timeleft">'+artTime(a)+'</div>'+
+          '<button class="btn primary full" onclick="openModal()">'+t("detail_place")+'</button>'+
+        '</div>'+
+        '<p class="desc">'+artDesc(a)+'</p>'+
+        '<div class="history"><h3>'+t("hist_title")+'</h3><div id="hist"></div></div>'+
+      '</div>';
+    renderHistory();
+  }
+
+  function renderHistory(){
+    var rows = (bidHistory[a.id] || []).map(function(h){
+      return '<div class="row"><span class="who">'+h[0]+'</span><span class="amt">'+h[1]+'</span></div>';
+    }).join("");
+    document.getElementById("hist").innerHTML = rows || '<p style="color:var(--muted)">'+t("hist_empty")+'</p>';
+  }
+
+  function openModal(){
+    document.getElementById("m-title").textContent = artTitle(a);
+    document.getElementById("m-sub").textContent = artArtist(a);
+    document.getElementById("m-note").textContent = t("modal_note") + " $" + a.bid + ".";
+    document.getElementById("m-amount").value = "";
+    document.getElementById("modal").classList.add("open");
+  }
+  function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+  function submitBid(){
+    var name = document.getElementById("m-name").value.trim();
+    var amount = parseFloat(document.getElementById("m-amount").value);
+    if(!name){ alert(t("alert_name")); return; }
+    if(!amount || amount <= a.bid){ alert(t("alert_higher") + " $" + a.bid + "."); return; }
+    a.bid = amount;
+    saveBid(a.id, amount);
+    if(!bidHistory[a.id]) bidHistory[a.id] = [];
+    bidHistory[a.id].unshift([name, "$" + amount]);
+    document.getElementById("cur").textContent = "$" + amount;
+    renderHistory();
+    closeModal();
+    alert(t("alert_thanks") + ' "' + artTitle(a) + '" — $' + amount + ".");
+  }
+
+  document.getElementById("modal").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
+
+  // re-draw when language changes
+  window.onLangChange = function(){
+    document.title = artTitle(a) + " — Twins";
+    render();
+  };
+</script>
+</body>
+</html>

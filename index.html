@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Twins — Art Auctions for a Cause</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <nav>
+    <a href="#how" data-i18n="nav_how">How it works</a>
+    <a href="#gallery" data-i18n="nav_auctions">Auctions</a>
+    <a href="about.html" data-i18n="nav_story">Our story</a>
+    <a href="submit.html" data-i18n="nav_submit">Submit art</a>
+    <a href="#impact" class="btn primary" style="padding:9px 18px;font-size:14px;" data-i18n="nav_donate">Donate</a>
+    <span class="lang-switch">
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+      <button id="lang-zh" onclick="setLang('zh')">中文</button>
+    </span>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <span class="pill" data-i18n="hero_pill">A nonprofit art auction</span>
+    <h1 data-i18n-html="hero_h1">Bid on original art.<br/>Send paint to a kid.</h1>
+    <p class="lead" data-i18n="hero_lead">Anyone can list their artwork. You bid to bring a piece home. Every dollar raised buys
+      paintbrushes, paint, and paper — mailed in care boxes to children who dream of creating but can't afford the supplies.</p>
+    <div>
+      <a href="#gallery" class="btn primary" data-i18n="hero_browse">Browse the auctions</a>
+      <a href="submit.html" class="btn ghost" data-i18n="hero_contribute">Contribute your art</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="frame f1" id="heroA"></div>
+    <div class="frame f2" id="heroB"></div>
+    <div class="frame f3" id="heroC"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="band">
+  <div class="band-inner">
+    <div><div class="num" id="stat-raised">$0</div><div class="lbl" data-i18n="stat_raised">Raised for supplies</div></div>
+    <div><div class="num">128</div><div class="lbl" data-i18n="stat_paintings">Artworks auctioned</div></div>
+    <div><div class="num">340</div><div class="lbl" data-i18n="stat_boxes">Care boxes mailed</div></div>
+    <div><div class="num">26</div><div class="lbl" data-i18n="stat_artists">Contributing artists</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-head">
+    <h2 data-i18n="how_title">How it works</h2>
+    <p data-i18n="how_sub">A simple loop that turns one artwork into supplies for the next generation of artists.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3 data-i18n="how_1_t">Anyone posts</h3><p data-i18n="how_1_p">Any contributor uploads a photo — our assistant suggests a fair starting price.</p></div>
+    <div class="step"><div class="n">2</div><h3 data-i18n="how_2_t">Supporters bid</h3><p data-i18n="how_2_p">Anyone can place a bid. The highest bidder when the timer ends wins the original.</p></div>
+    <div class="step"><div class="n">3</div><h3 data-i18n="how_3_t">Artwork ships</h3><p data-i18n="how_3_p">We carefully package and mail the artwork to the winner anywhere in the world.</p></div>
+    <div class="step"><div class="n">4</div><h3 data-i18n="how_4_t">Supplies go out</h3><p data-i18n="how_4_p">Proceeds buy brushes &amp; paint, boxed and mailed to underprivileged kids.</p></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-head">
+    <h2 data-i18n="gallery_title">Live auctions</h2>
+    <p data-i18n="gallery_sub">Each piece is an original donated by an artist or supporter. Filter below, then click any piece to bid.</p>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="filter-group">
+      <div class="fg-label" data-i18n="filter_age">Age group</div>
+      <div class="chips" id="age-chips">
+        <button class="chip active" data-age="all" data-i18n="f_age_all">All ages</button>
+        <button class="chip" data-age="5-9" data-i18n="f_age_5">Ages 5–9</button>
+        <button class="chip" data-age="10-13" data-i18n="f_age_10">Ages 10–13</button>
+        <button class="chip" data-age="14-18" data-i18n="f_age_14">Ages 14–18</button>
+        <button class="chip" data-age="adult" data-i18n="f_age_adult">Adults</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="fg-label" data-i18n="filter_type">Type</div>
+      <div class="chips" id="type-chips">
+        <button class="chip active" data-type="all" data-i18n="f_type_all">All types</button>
+        <button class="chip" data-type="painting" data-i18n="f_type_painting">Paintings</button>
+        <button class="chip" data-type="watercolor" data-i18n="f_type_watercolor">Watercolor</button>
+        <button class="chip" data-type="drawing" data-i18n="f_type_drawing">Pen &amp; paper</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="gallery-grid"></div>
+</section>
+
+<!-- IMPACT -->
+<div class="impact">
+  <section id="impact">
+    <div class="impact-inner">
+      <div>
+        <div class="section-head" style="text-align:left;margin-bottom:24px;">
+          <h2 data-i18n="impact_title">The Twins Fund</h2>
+          <p style="margin:0;" data-i18n="impact_sub">Where the money goes — and why it matters.</p>
+        </div>
+        <ul>
+          <li><span class="check">✦</span> <span data-i18n="impact_1">100% of auction proceeds (minus a small website fee) go to the fund.</span></li>
+          <li><span class="check">✦</span> <span data-i18n="impact_2">We buy quality brushes, paint, and paper in bulk.</span></li>
+          <li><span class="check">✦</span> <span data-i18n="impact_3">Supplies are boxed into care kits and mailed to children who can't afford them.</span></li>
+          <li><span class="check">✦</span> <span data-i18n="impact_4">Many of those kids become the next artists to list on Twins.</span></li>
+        </ul>
+      </div>
+      <div class="box-illustration">
+        <div class="emoji">🎨📦</div>
+        <h3 style="margin:14px 0 6px;" data-i18n="box_amount">$45 = one care box</h3>
+        <p style="color:var(--muted);margin:0;" data-i18n="box_desc">Brushes, a set of paints, a sketchpad, and a hand-written note — mailed to a young artist.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <p data-i18n="footer_tag">A nonprofit connecting artists with supporters — funding art supplies for children around the world.</p>
+  <p style="margin-top:18px;font-size:12.5px;" data-i18n="footer_proto">This is an early prototype. Bids are simulated and stored only in your browser.</p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script>
+  document.getElementById("heroA").style.background = gradient(palettes[3]);
+  document.getElementById("heroB").style.background = gradient(palettes[2]);
+  document.getElementById("heroC").style.background = gradient(palettes[1]);
+
+  var ageFilter = "all", typeFilter = "all";
+
+  function renderGallery(){
+    var grid = document.getElementById("gallery-grid");
+    grid.innerHTML = "";
+    var shown = artworks.filter(function(a){
+      return (ageFilter === "all" || a.ageGroup === ageFilter)
+          && (typeFilter === "all" || a.medium === typeFilter);
+    });
+
+    if(shown.length === 0){
+      grid.innerHTML = '<div class="no-results">' + t("no_results") + '</div>';
+    } else {
+      shown.forEach(function(a){
+        var card = document.createElement("a");
+        card.className = "card";
+        card.href = "painting.html?id=" + a.id;
+        card.innerHTML =
+          '<div class="art" style="background:'+gradient(palettes[a.p])+'">'+
+            (a.img ? '<img class="art-img" src="'+a.img+'" alt="'+artTitle(a)+'" onerror="this.remove()">' : '')+
+            '<div class="live">LIVE</div>'+
+            '<div class="medium-tag">'+artMedium(a)+'</div></div>'+
+          '<div class="body">'+
+            '<div class="title">'+artTitle(a)+'</div>'+
+            '<div class="artist">'+artArtist(a)+'</div>'+
+            '<div class="bid-row">'+
+              '<div><div class="label">'+t("card_current")+'</div><div class="amount">$'+a.bid+'</div></div>'+
+              '<div class="time">'+artTime(a)+'</div>'+
+            '</div>'+
+            '<div class="bid-btn">'+t("card_bid")+'</div>'+
+          '</div>';
+        grid.appendChild(card);
+      });
+    }
+    var total = artworks.reduce(function(s,a){ return s + a.bid; }, 0) + 8200;
+    document.getElementById("stat-raised").textContent = "$" + total.toLocaleString();
+  }
+
+  // wire up filter chips
+  function setupChips(containerId, onPick){
+    var container = document.getElementById(containerId);
+    container.querySelectorAll(".chip").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        container.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("active"); });
+        chip.classList.add("active");
+        onPick(chip);
+        renderGallery();
+      });
+    });
+  }
+  setupChips("age-chips", function(c){ ageFilter = c.getAttribute("data-age"); });
+  setupChips("type-chips", function(c){ typeFilter = c.getAttribute("data-type"); });
+
+  // re-draw cards whenever the language changes
+  window.onLangChange = renderGallery;
+</script>
+</body>
+</html>

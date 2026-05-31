@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Submit your art — Twins</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .preview-img { border-radius:12px; margin-top:10px; max-height:260px; box-shadow:var(--shadow); }
+  .assistant { background:#f4ede0; border:1px solid #e6dcc8; border-radius:14px; padding:22px; margin-top:22px; }
+  .assistant .ah { display:flex; align-items:center; gap:10px; font-weight:700; font-family:var(--font-head); font-size:18px; }
+  .assistant .ah .spark { width:30px;height:30px;border-radius:50%;
+    background:conic-gradient(from 0deg,var(--accent),var(--gold),var(--accent-2),var(--accent)); }
+  .factor { margin-top:16px; }
+  .factor .flabel { display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:5px; }
+  .factor .flabel b { color:var(--accent-2); }
+  .bar { height:9px; background:#e3d9c6; border-radius:999px; overflow:hidden; }
+  .bar > span { display:block; height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,var(--gold),var(--accent)); transition:width .9s ease; }
+  .suggest { text-align:center; margin-top:22px; }
+  .suggest .price { font-family:var(--font-head); font-size:40px; font-weight:700; }
+  .suggest .range { color:var(--muted); font-size:13.5px; }
+  .thinking { color:var(--muted); font-size:14px; margin-top:18px; }
+  .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
+  @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} 100%{content:""} }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <nav>
+    <a href="index.html#how" data-i18n="nav_how">How it works</a>
+    <a href="index.html#gallery" data-i18n="nav_auctions">Auctions</a>
+    <a href="about.html" data-i18n="nav_story">Our story</a>
+    <a href="submit.html" data-i18n="nav_submit">Submit art</a>
+    <span class="lang-switch">
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+      <button id="lang-zh" onclick="setLang('zh')">中文</button>
+    </span>
+  </nav>
+</header>
+
+<div class="form-wrap">
+  <div class="section-head" style="margin-bottom:24px;">
+    <span class="pill" data-i18n="submit_pill">Open to everyone</span>
+    <h2 data-i18n="submit_title">Put your artwork up for auction</h2>
+    <p data-i18n="submit_sub">Anyone can contribute — students, hobbyists, professionals, or anyone who wants to support the cause.
+      Upload your piece and our art assistant will suggest a fair starting price. Every sale funds art supplies for a child.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="success" id="success" style="display:none;" data-i18n="submit_success">
+      🎉 Thank you! Your artwork has been submitted for review. We'll email you once it's live in the auction.
+    </div>
+
+    <form id="art-form" onsubmit="return handleSubmit(event)">
+      <label data-i18n="f_title">Artwork title</label>
+      <input id="f-title" required />
+
+      <label data-i18n="f_name">Your name</label>
+      <input id="f-artist" required />
+
+      <label data-i18n="f_type">Type of art</label>
+      <select id="f-type">
+        <option value="painting" data-i18n="f_type_painting">Paintings</option>
+        <option value="watercolor" data-i18n="f_type_watercolor">Watercolor</option>
+        <option value="drawing" data-i18n="f_type_drawing">Pen &amp; paper</option>
+      </select>
+
+      <label data-i18n="f_age">Artist's age group</label>
+      <select id="f-age">
+        <option value="5-9" data-i18n="f_age_5">Ages 5–9</option>
+        <option value="10-13" data-i18n="f_age_10">Ages 10–13</option>
+        <option value="14-18" data-i18n="f_age_14">Ages 14–18</option>
+        <option value="adult" data-i18n="f_age_adult">Adults</option>
+      </select>
+
+      <label data-i18n="f_photo">A photo of your artwork</label>
+      <div class="upload" onclick="document.getElementById('f-file').click()" id="drop" data-i18n="upload_cta">
+        📷 Click to upload a photo
+      </div>
+      <input id="f-file" type="file" accept="image/*" style="display:none" onchange="onPhoto()" />
+      <img id="preview" class="preview-img" style="display:none" alt="Your artwork preview" />
+
+      <!-- price assistant -->
+      <div class="assistant" id="assistant" style="display:none;">
+        <div class="ah"><span class="spark"></span> <span data-i18n="assistant_title">Twins price assistant</span></div>
+        <div id="thinking" class="thinking"><span data-i18n="assistant_thinking">Analyzing your artwork</span><span class="dots"></span></div>
+        <div id="result" style="display:none;">
+          <div class="factor">
+            <div class="flabel"><span data-i18n="fac_detail">Detail &amp; effort</span><b id="v-detail">—</b></div>
+            <div class="bar"><span id="bar-detail"></span></div>
+          </div>
+          <div class="factor">
+            <div class="flabel"><span data-i18n="fac_color">Color richness</span><b id="v-color">—</b></div>
+            <div class="bar"><span id="bar-color"></span></div>
+          </div>
+          <div class="factor">
+            <div class="flabel"><span data-i18n="fac_size">Size &amp; resolution</span><b id="v-size">—</b></div>
+            <div class="bar"><span id="bar-size"></span></div>
+          </div>
+          <div class="suggest">
+            <div class="cur-label" style="color:var(--muted);font-size:13px;" data-i18n="sugg_label">Suggested starting bid</div>
+            <div class="price" id="sugg-price">$0</div>
+            <div class="range" id="sugg-range"></div>
+          </div>
+          <p class="hint" style="text-align:center;margin-top:12px;" data-i18n="assistant_note">
+            This is just a friendly estimate based on the image. You can keep it or set your own price below.
+          </p>
+        </div>
+      </div>
+
+      <label data-i18n="f_about">Tell us about it</label>
+      <textarea id="f-desc"></textarea>
+
+      <label data-i18n="f_start">Starting bid (USD)</label>
+      <input id="f-price" type="number" required />
+      <div class="hint" data-i18n="f_start_hint">Our assistant fills this in for you, but you're free to change it. Bids usually go higher!</div>
+
+      <label data-i18n="f_email">Your email (or a guardian's, if you're under 18)</label>
+      <input id="f-email" type="email" required />
+      <div class="hint" data-i18n="f_email_hint">Artists under 18 need a grown-up's okay. We'll only use this to coordinate the sale.</div>
+
+      <button class="btn primary full" type="submit" style="margin-top:26px;" data-i18n="submit_btn">Submit my artwork</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <a class="brand" href="index.html"><span class="dot"></span> Twins</a>
+  <p data-i18n="footer_tag">A nonprofit connecting artists with supporters — funding art supplies for children around the world.</p>
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+  var lastAnalysis = null; // remember results so we can re-label on language switch
+
+  function onPhoto(){
+    var file = document.getElementById("f-file").files[0];
+    if(!file) return;
+    document.getElementById("drop").textContent = t("upload_done");
+
+    var url = URL.createObjectURL(file);
+    var preview = document.getElementById("preview");
+    preview.src = url;
+    preview.style.display = "block";
+
+    document.getElementById("assistant").style.display = "block";
+    document.getElementById("thinking").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    var img = new Image();
+    img.onload = function(){ analyze(img); };
+    img.src = url;
+  }
+
+  function analyze(img){
+    var W = 160, H = Math.max(1, Math.round(W * img.height / img.width));
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, W, H);
+    var data = ctx.getImageData(0, 0, W, H).data;
+
+    // 1) DETAIL: how much neighboring pixels differ
+    var edgeSum = 0, edgeCount = 0;
+    for(var y=0; y<H; y++){
+      for(var x=0; x<W-1; x++){
+        var i = (y*W + x) * 4, j = i + 4;
+        edgeSum += Math.abs(data[i]-data[j]) + Math.abs(data[i+1]-data[j+1]) + Math.abs(data[i+2]-data[j+2]);
+        edgeCount++;
+      }
+    }
+    var detail = clamp((edgeSum/edgeCount) / 60 * 100, 8, 100);
+
+    // 2) COLOR RICHNESS: how many distinct colors
+    var seen = {};
+    for(var k=0; k<data.length; k+=4){
+      seen[(data[k]>>5)+"-"+(data[k+1]>>5)+"-"+(data[k+2]>>5)] = true;
+    }
+    var color = clamp(Object.keys(seen).length / 180 * 100, 8, 100);
+
+    // 3) SIZE & RESOLUTION
+    var size = clamp(((img.width*img.height)/1000000) / 6 * 100, 8, 100);
+
+    var score = detail*0.45 + color*0.35 + size*0.20;
+    var price = Math.round((25 + score*1.75) / 5) * 5;
+    lastAnalysis = { detail:detail, color:color, size:size, price:price,
+                     low:Math.max(10, price-15), high:price+25 };
+
+    document.getElementById("f-price").value = price;
+    showResult();
+  }
+
+  function showResult(){
+    if(!lastAnalysis) return;
+    document.getElementById("thinking").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    setFactor("detail", lastAnalysis.detail);
+    setFactor("color", lastAnalysis.color);
+    setFactor("size", lastAnalysis.size);
+    document.getElementById("sugg-price").textContent = "$" + lastAnalysis.price;
+    document.getElementById("sugg-range").textContent =
+      t("sugg_range") + " $" + lastAnalysis.low + " – $" + lastAnalysis.high;
+  }
+
+  function setFactor(name, val){
+    var v = Math.round(val);
+    var label = v >= 75 ? t("lvl_high") : v >= 45 ? t("lvl_medium") : t("lvl_modest");
+    document.getElementById("v-" + name).textContent = label + " (" + v + "/100)";
+    setTimeout(function(){ document.getElementById("bar-" + name).style.width = v + "%"; }, 60);
+  }
+
+  function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    document.getElementById("success").style.display = "block";
+    document.getElementById("art-form").reset();
+    document.getElementById("drop").textContent = t("upload_cta");
+    document.getElementById("preview").style.display = "none";
+    document.getElementById("assistant").style.display = "none";
+    lastAnalysis = null;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return false;
+  }
+
+  // when language switches, re-label the assistant if results are showing
+  window.onLangChange = function(){
+    if(lastAnalysis && document.getElementById("result").style.display !== "none") showResult();
+    if(document.getElementById("preview").style.display === "block")
+      document.getElementById("drop").textContent = t("upload_done");
+  };
+</script>
+</body>
+</html>
